@@ -5,7 +5,8 @@ Minimalny dashboard do odczytu danych i wysyłania polecenia czyszczenia czujnik
 ## Co daje
 
 - Pięć przycisków: wykres, ostatnie odczyty, stan czyszczenia, wyślij polecenie, anuluj polecenie.
-- Wyniki jako sformatowany JSON wraz z kodem HTTP, bezpośrednio na stronie.
+- Wykres słupkowy z danych `/chart` i lista ostatnich odczytów z `/logs`.
+- Pozostałe akcje pokazują odpowiedź API jako JSON wraz z kodem HTTP.
 - Proxy po stronie serwera, więc nie wymaga zmian CORS w API i działa z dowolnego hosta.
 - Zwykły HTML z Bootstrapem 5 z CDN i kilkoma liniami JavaScriptu — bez buildu i bez frameworka JS.
 
@@ -35,8 +36,8 @@ Gdy API jest niedostępne, zobaczysz `{"error": "API unavailable"}` i `HTTP 502`
 
 | Przycisk | Wywołanie API | Efekt |
 | --- | --- | --- |
-| Wykres | `GET /api/device/chart` | Agregat dla bieżącego dnia (24 kubełki godzinne) |
-| Logi | `GET /api/device/logs` | 20 ostatnich odczytów |
+| Wykres | `GET /api/device/chart` | Słupki z sumą i maksimum dla bieżącego dnia (24 kubełki godzinne) |
+| Logi | `GET /api/device/logs` | Lista 20 ostatnich odczytów: czas, czujnik, milimetry |
 | Status | `GET /api/device/clean-status` | Stan kolejki czyszczenia, bez efektu ubocznego |
 | Czyść | `POST /api/device/trigger-clean` | Ustawia oczekujące polecenie; `409` gdy już oczekuje |
 | Anuluj | `POST /api/device/cancel-clean` | Zdejmuje oczekujące polecenie |
@@ -70,13 +71,13 @@ Oczekiwany wynik: `proxy checks passed`. Testy sprawdzają przekazanie ścieżki
 | Plik | Opis |
 | --- | --- |
 | `app.py` | Serwer Flask: strona główna i proxy do API |
-| `templates/index.html` | Strona w Bootstrapie z przyciskami i wyświetlaniem JSON |
+| `templates/index.html` | Strona w Bootstrapie z wykresem, listą logów i przyciskami |
 | `test_app.py` | Testy proxy i strony, uruchamiane zwykłym Pythonem |
 | `requirements.txt` | Jedyna zależność: Flask |
 
 ## Ograniczenia
 
-- Dane są pokazywane jako surowy JSON, bez wykresu słupkowego i bez wyboru widoku dzień/miesiąc/rok.
+- Wykres jest zawsze dla bieżącego dnia — nie ma przełączania widoku dzień/miesiąc/rok ani klikania w słupki.
 - Brak autoryzacji — API również jej nie ma.
 - Brak retry i cache'u: niedostępne API daje natychmiast `502`.
 - `API_BASE_URL` z końcowym `/` utworzy podwójny separator w adresie.

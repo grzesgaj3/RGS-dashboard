@@ -19,6 +19,20 @@
       <button class="btn btn-outline-danger" onclick="call('/api/device/cancel-clean', 'POST')">Anuluj</button>
     </div>
 
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h5 card-title mb-3">Wykres opadów</h2>
+        <div id="chart" class="text-muted">Kliknij „Wykres", aby pobrać dane.</div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h5 card-title mb-3">Ostatnie odczyty</h2>
+        <div id="logs" class="text-muted">Kliknij „Logi", aby pobrać dane.</div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-body">
         <h2 class="h5 card-title mb-3">Odpowiedź API</h2>
@@ -28,10 +42,50 @@
   </div>
 
   <script>
+  function esc(value) {
+    const div = document.createElement('div');
+    div.textContent = String(value);
+    return div.innerHTML;
+  }
+
+  function renderChart(data) {
+    const max = Math.max(...data.values, 1);
+    const bars = data.labels.map((label, i) => {
+      const height = Math.max(2, Math.round(data.values[i] / max * 120));
+      return `<div class="flex-fill text-center">
+        <div class="bg-primary mx-auto" style="width:70%; height:${height}px" title="${esc(label)}: ${esc(data.values[i])} mm"></div>
+        <small style="font-size:.65rem">${esc(label)}</small>
+      </div>`;
+    }).join('');
+    document.getElementById('chart').innerHTML = `
+      <p class="mb-1"><strong>${esc(data.title)}</strong> — ${esc(data.subtitle)}</p>
+      <p class="text-muted small">Suma: ${esc(data.totalMm)} mm · Maks: ${esc(data.peakMm)} mm</p>
+      <div class="d-flex align-items-end gap-1" style="height:150px">${bars}</div>`;
+  }
+
+  function renderLogs(rows) {
+    const items = rows.map(row => `<li class="list-group-item d-flex justify-content-between gap-3">
+        <span>${esc(row.deviceTimestamp)} <small class="text-muted">${esc(row.sensorid)}</small></span>
+        <strong>${esc(row.millimeters)} mm</strong>
+      </li>`).join('');
+    document.getElementById('logs').innerHTML = items
+      ? `<ul class="list-group">${items}</ul>`
+      : '<p class="text-muted mb-0">Brak odczytów.</p>';
+  }
+
   async function call(path, method = 'GET') {
     const response = await fetch(path, {method});
-    const data = await response.json();
-    document.getElementById('out').textContent =
+    const text = await response.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      document.getElementById('out').textContent = text + '\nHTTP ' + response.status;
+      return;
+    }
+    if (path.includes('/chart')) renderChart(data);
+    else if (path.includes('/logs')) renderLogs(data);
+    else document.getElementById('out').textContent =
       JSON.stringify(data, null, 2) + '\nHTTP ' + response.status;
   }
   </script>

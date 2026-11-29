@@ -88,9 +88,19 @@ def test_index_uses_bootstrap():
     assert b'class="container' in response.data
 
 
+def test_index_has_chart_and_logs_sections():
+    with dashboard.app.test_client() as client:
+        response = client.get('/')
+    assert b'id="chart"' in response.data
+    assert b'id="logs"' in response.data
+    assert b'function renderChart' in response.data
+    assert b'function renderLogs' in response.data
+
+
 if __name__ == '__main__':
     test_index_returns_html()
     test_index_uses_bootstrap()
+    test_index_has_chart_and_logs_sections()
     test_proxy_forwards_path_query_and_post_body()
     test_proxy_preserves_api_error_status()
     test_proxy_returns_502_when_api_is_down()
