@@ -81,8 +81,16 @@ def test_proxy_returns_502_on_connection_reset():
     assert 'error' in response.json
 
 
+def test_index_uses_bootstrap():
+    with dashboard.app.test_client() as client:
+        response = client.get('/')
+    assert b'bootstrap@5.3' in response.data
+    assert b'class="container' in response.data
+
+
 if __name__ == '__main__':
     test_index_returns_html()
+    test_index_uses_bootstrap()
     test_proxy_forwards_path_query_and_post_body()
     test_proxy_preserves_api_error_status()
     test_proxy_returns_502_when_api_is_down()

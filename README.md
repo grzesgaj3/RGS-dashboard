@@ -7,7 +7,7 @@ Minimalny dashboard do odczytu danych i wysyłania polecenia czyszczenia czujnik
 - Pięć przycisków: wykres, ostatnie odczyty, stan czyszczenia, wyślij polecenie, anuluj polecenie.
 - Wyniki jako sformatowany JSON wraz z kodem HTTP, bezpośrednio na stronie.
 - Proxy po stronie serwera, więc nie wymaga zmian CORS w API i działa z dowolnego hosta.
-- Zwykły HTML z kilkoma liniami JavaScriptu — bez buildu, frameworków i CDN.
+- Zwykły HTML z Bootstrapem 5 z CDN i kilkoma liniami JavaScriptu — bez buildu i bez frameworka JS.
 
 ## Wymagania
 
@@ -70,7 +70,7 @@ Oczekiwany wynik: `proxy checks passed`. Testy sprawdzają przekazanie ścieżki
 | Plik | Opis |
 | --- | --- |
 | `app.py` | Serwer Flask: strona główna i proxy do API |
-| `templates/index.html` | Strona z przyciskami i wyświetlaniem JSON |
+| `templates/index.html` | Strona w Bootstrapie z przyciskami i wyświetlaniem JSON |
 | `test_app.py` | Testy proxy i strony, uruchamiane zwykłym Pythonem |
 | `requirements.txt` | Jedyna zależność: Flask |
 
