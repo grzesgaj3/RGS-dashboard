@@ -42,6 +42,8 @@ Gdy API jest niedostępne, zobaczysz `{"error": "API unavailable"}` i `HTTP 502`
 | Czyść | `POST /api/device/trigger-clean` | Ustawia oczekujące polecenie; `409` gdy już oczekuje |
 | Anuluj | `POST /api/device/cancel-clean` | Zdejmuje oczekujące polecenie |
 
+Wykres i logi pobierają się automatycznie przy wczytaniu strony; przyciski służą do ich odświeżenia. Wąski ekran przewija wykres w poziomie zamiast ściskać słupki.
+
 Dashboard **nie wywołuje** `GET /api/device/commands` — to endpoint dla urządzenia i konsumuje flagę czyszczenia.
 
 ## Konfiguracja
@@ -78,6 +80,7 @@ Oczekiwany wynik: `proxy checks passed`. Testy sprawdzają przekazanie ścieżki
 ## Ograniczenia
 
 - Wykres jest zawsze dla bieżącego dnia — nie ma przełączania widoku dzień/miesiąc/rok ani klikania w słupki.
+- Dane nie odświeżają się same w tle — trzeba odświeżyć stronę lub kliknąć przycisk.
 - Brak autoryzacji — API również jej nie ma.
 - Brak retry i cache'u: niedostępne API daje natychmiast `502`.
 - `API_BASE_URL` z końcowym `/` utworzy podwójny separator w adresie.

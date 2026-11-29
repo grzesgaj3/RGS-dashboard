@@ -97,10 +97,26 @@ def test_index_has_chart_and_logs_sections():
     assert b'function renderLogs' in response.data
 
 
+def test_index_autoloads_chart_and_logs():
+    with dashboard.app.test_client() as client:
+        response = client.get('/')
+    assert response.data.count(b"call('/api/device/chart')") >= 2
+    assert response.data.count(b"call('/api/device/logs')") >= 2
+
+
+def test_chart_area_fits_wide_chart():
+    with dashboard.app.test_client() as client:
+        response = client.get('/')
+    assert b'max-width: 1140px' in response.data
+    assert b'overflow-x:auto' in response.data
+
+
 if __name__ == '__main__':
     test_index_returns_html()
     test_index_uses_bootstrap()
     test_index_has_chart_and_logs_sections()
+    test_index_autoloads_chart_and_logs()
+    test_chart_area_fits_wide_chart()
     test_proxy_forwards_path_query_and_post_body()
     test_proxy_preserves_api_error_status()
     test_proxy_returns_502_when_api_is_down()
